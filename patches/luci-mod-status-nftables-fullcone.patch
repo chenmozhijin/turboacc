@@ -1,0 +1,39 @@
+--- a/modules/luci-mod-status/htdocs/luci-static/resources/view/status/nftables.js	2026-12-19 20:58:30.415420288 +0800
++++ b/modules/luci-mod-status/htdocs/luci-static/resources/view/status/nftables.js	2026-12-19 20:58:30.447403203 +0800
+@@ -128,6 +128,8 @@
+ 	'redirect.port': _('Redirect to local port <strong>%h</strong>', 'nft redirect to port'),
+ 
+ 	'masquerade': _('Rewrite to egress device address'),
++	'fullcone': _('Full-cone NAT', 'nft fullcone'),
++	'fullcone.port': _('Full-cone NAT, port <strong>%h</strong>', 'nft fullcone to port'),
+ 
+ 	'mangle': _('Set header field <var>%s</var> to <strong>%s</strong>', 'nft mangle'),
+ 
+@@ -174,6 +176,7 @@
+ 				case 'dnat':
+ 				case 'redirect':
+ 				case 'mangle':
++				case 'fullcone':
+ 				case 'masquerade':
+ 				case 'return':
+ 				case 'flow':
+@@ -496,6 +499,19 @@
+ 				this.renderNatFlags(spec)
+ 			]);
+ 
++		case 'fullcone':
++			k = 'fullcone';
++
++			if (spec && spec.port) {
++				k += '.port';
++				a.push(this.exprToString(spec.port));
++			}
++
++			return E('span', { 'class': 'ifacebadge' }, [
++				E('span', ''.format.apply(action_translations[k] || k, a)),
++				this.renderNatFlags(spec)
++			]);
++
+ 		case 'mangle':
+ 			return E('span', { 'class': 'ifacebadge' },
+ 				action_translations.mangle.format(

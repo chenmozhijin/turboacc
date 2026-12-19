@@ -54,3 +54,11 @@ msgstr "流量分载"
 
 msgid "MTK WED WO offloading"
 msgstr "MTK 无线硬件加速"
+
+msgctxt "nft fullcone"
+msgid "Full-cone NAT"
+msgstr "全锥形 NAT"
+
+msgctxt "nft fullcone to port"
+msgid "Full-cone NAT, port <strong>%h</strong>"
+msgstr "全锥形 NAT，端口 <strong>%h</strong>"
