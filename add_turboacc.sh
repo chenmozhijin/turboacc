@@ -60,6 +60,9 @@ else
 fi
 
 cp -r "$TMPDIR/turboacc/turboacc/luci-app-turboacc" "$TMPDIR/turboacc/luci-app-turboacc"
+if [ -f "$TMPDIR/turboacc/turboacc/patches/luci-mod-status-nftables-fullcone.patch" ]; then
+    cp -f "$TMPDIR/turboacc/turboacc/patches/luci-mod-status-nftables-fullcone.patch" "$TMPDIR/luci-mod-status-nftables-fullcone.patch"
+fi
 rm -rf "$TMPDIR/turboacc/turboacc"
 cp -r "$TMPDIR/package/nft-fullcone" "$TMPDIR/turboacc/nft-fullcone" || exit 1
 if [ "$NO_SFE" = false ]; then
@@ -124,6 +127,19 @@ fi
 cp -RT "$TMPDIR/package/firewall4-$FIREWALL4_VERSION/firewall4" ./package/network/config/firewall4
 cp -RT "$TMPDIR/package/libnftnl-$LIBNFTNL_VERSION/libnftnl" ./package/libs/libnftnl
 cp -RT "$TMPDIR/package/nftables-$NFTABLES_VERSION/nftables" ./package/network/utils/nftables
+
+LUCI_NFTABLES_JS="./feeds/luci/modules/luci-mod-status/htdocs/luci-static/resources/view/status/nftables.js"
+if [ -f "$LUCI_NFTABLES_JS" ]; then
+    if grep -q "case 'fullcone':" "$LUCI_NFTABLES_JS"; then
+        echo "luci-mod-status nftables.js already patched for fullcone"
+    elif [ -f "$TMPDIR/luci-mod-status-nftables-fullcone.patch" ]; then
+        patch -p1 --batch --forward -d ./feeds/luci < "$TMPDIR/luci-mod-status-nftables-fullcone.patch" || {
+            echo "Warning: Failed to apply fullcone patch to $LUCI_NFTABLES_JS"
+        }
+    fi
+else
+    echo "Warning: $LUCI_NFTABLES_JS not found, skipping LuCI nftables fullcone patch (run './scripts/feeds update -a' first to apply it)"
+fi
 
 echo "Finish"
 exit 0
